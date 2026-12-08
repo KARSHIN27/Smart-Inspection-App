@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Inspection App</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    background: #f4f7fc;
+    font-family: Arial, sans-serif;
+}
+.navbar {
+    background: linear-gradient(90deg, #063970, #0d6efd);
+}
+.section {
+    display: none;
+    padding: 35px 15px;
+}
+.active-section {
+    display: block;
+}
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+.page-title {
+    color: #063970;
+    font-weight: bold;
+}
+.stat-card {
+    padding: 22px;
+    color: white;
+    border-radius: 12px;
+}
+.blue { background: #0d6efd; }
+.green { background: #198754; }
+.orange { background: #fd7e14; }
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+#reportTableMain {
+    min-width: 1250px;
+}
+#reportTableMain th,
+#reportTableMain td {
+    white-space: nowrap;
+    padding: 12px;
+    vertical-align: middle;
+}
+#reportTableMain th {
+    background: #cfe2ff;
+}
+#reportTableMain td.loc-cell {
+    white-space: normal;
+    min-width: 300px;
+    max-width: 340px;
+}
+#preview {
+    display: none;
+    max-width: 200px;
+    margin-top: 12px;
+}
+footer {
+    background: #063970;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+<div class="container">
+<a class="navbar-brand fw-bold" href="#">
+<i class="bi bi-shield-check"></i> Smart Inspection App
+</a>
+
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menu">
+<span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="menu">
+<ul class="navbar-nav ms-auto">
+
+<li class="nav-item" id="navLogin">
+<a class="nav-link" href="#" onclick="showSection('login')">Login</a>
+</li>
+
+<!-- Officer only -->
+<li class="nav-item officer-only d-none">
+<a class="nav-link" href="#" onclick="showSection('assignment')">Assignment</a>
+</li>
+<li class="nav-item officer-only d-none">
+<a class="nav-link" href="#" onclick="startInspection()">Inspection</a>
+</li>
+
+<!-- Both Officer and Higher Official -->
+<li class="nav-item auth-only d-none">
+<a class="nav-link" href="#" onclick="showSection('dashboard')">Dashboard</a>
+</li>
+
+<li class="nav-item d-none" id="navLogout">
+<a class="nav-link" href="#" onclick="logout()">
+<i class="bi bi-box-arrow-right"></i> Logout
+</a>
+</li>
+
+</ul>
+</div>
+</div>
+</nav>
+
+<!-- LOGIN -->
+<section id="login" class="section active-section">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-5">
+<div class="card p-4">
+
+<h3 class="page-title text-center mb-4">
+<i class="bi bi-person-circle"></i> Login
+</h3>
+
+<form onsubmit="loginUser(event)">
+
+<label class="form-label">Login As</label>
+<select id="roleSelect" class="form-select mb-3" onchange="roleChanged()" required>
+<option value="" selected disabled>-- Select Role --</option>
+<option value="officer">Officer</option>
+<option value="official">Higher Official</option>
+</select>
+
+<label class="form-label" id="idLabel">User ID</label>
+<input type="text" id="officer" class="form-control mb-3"
+placeholder="Enter User ID" required>
+
+<label class="form-label">Password</label>
+<input type="password" id="loginPassword" class="form-control mb-2"
+placeholder="Enter Password" required>
+
+<div class="text-end mb-3">
+<a href="#" onclick="openForgot(event)">Forgot Password?</a>
+</div>
+
+<button class="btn btn-primary w-100" id="loginBtn">Login</button>
+</form>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FORGOT PASSWORD -->
+<section id="forgot" class="section">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-md-5">
+<div class="card p-4">
+
+<h3 class="page-title text-center mb-2">Forgot Password</h3>
+<p class="text-center text-muted mb-4">
+Select your role and enter your registered details to receive a reset link.
+</p>
+
+<div id="forgotMsg" class="alert alert-success d-none"></div>
+
+<form onsubmit="sendReset(event)">
+
+<label class="form-label">Role</label>
+<select id="forgotRole" class="form-select mb-3" required>
+<option value="" selected disabled>-- Select Role --</option>
+<option value="officer">Officer</option>
+<option value="official">Higher Official</option>
+</select>
+
+<label class="form-label">User ID</label>
+<input type="text" id="forgotId" class="form-control mb-3"
+placeholder="Enter your ID" required>
+
+<label class="form-label">Registered Email / Mobile Number</label>
+<input type="text" id="forgotContact" class="form-control mb-3"
+placeholder="Enter registered email or mobile" required>
+
+<button class="btn btn-primary w-100 mb-2">
+<i class="bi bi-envelope"></i> Send Reset Link
+</button>
+
+<button type="button" class="btn btn-outline-secondary w-100"
+onclick="backToLogin()">
+<i class="bi bi-arrow-left"></i> Back to Login
+</button>
+</form>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ASSIGNMENT (Officer) -->
+<section id="assignment" class="section">
+<div class="container">
+<h3 class="page-title mb-4">Random Inspection Assignment</h3>
+
+<div class="card p-4">
+<h5>Project Details</h5>
+<p><b>Project ID:</b> PRJ1025</p>
+<p><b>Project Name:</b> Government Welfare Hostel</p>
+<p><b>Location:</b> Coimbatore</p>
+<p><b>Officer:</b> <span id="assignedOfficer">Officer 101</span></p>
+
+<div>
+<button class="btn btn-primary me-2" onclick="startInspection()">
+Start Inspection
+</button>
+<button class="btn btn-outline-primary" onclick="showSection('dashboard')">
+<i class="bi bi-speedometer2"></i> View Dashboard
+</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- INSPECTION (Officer) -->
+<section id="inspection" class="section">
+<div class="container">
+<h3 class="page-title mb-4">Inspection Checklist</h3>
+
+<div class="card p-4">
+<form id="inspectionForm" onsubmit="submitInspection(event)">
+
+<label class="form-label">Project Name</label>
+<input type="text" id="projectName" class="form-control mb-3"
+value="Government Welfare Hostel" required>
+
+<label class="form-label">Inspection Checklist</label>
+
+<div class="form-check mb-2">
+<input type="checkbox" class="form-check-input">
+<label class="form-check-label">Building condition is satisfactory</label>
+</div>
+
+<div class="form-check mb-2">
+<input type="checkbox" class="form-check-input">
+<label class="form-check-label">Staff members are available</label>
+</div>
+
+<div class="form-check mb-3">
+<input type="checkbox" class="form-check-input">
+<label class="form-check-label">Facilities are properly maintained</label>
+</div>
+
+<label class="form-label">Inspection Remarks</label>
+<textarea class="form-control mb-3" rows="3"
+placeholder="Enter inspection remarks"></textarea>
+
+<label class="form-label">Upload Photo Evidence</label>
+<input type="file" id="photo" class="form-control"
+accept="image/*" onchange="previewImage(event)" required>
+
+<img id="preview" class="img-fluid rounded" alt="Photo preview">
+
+<button type="submit" id="submitBtn" class="btn btn-primary mt-4">
+<i class="bi bi-send"></i> Submit Inspection
+</button>
+
+</form>
+</div>
+</div>
+</section>
+
+<!-- DEPARTMENT MONITORING DASHBOARD (Officer and Higher Official) -->
+<section id="dashboard" class="section">
+<div class="container">
+
+<h3 class="page-title mb-1">
+<i class="bi bi-speedometer2"></i>
+Department Monitoring Dashboard
+</h3>
+<p class="text-muted mb-4">
+Welcome, <b id="welcomeText">User</b>
+<span class="badge bg-primary ms-1" id="roleBadge"></span>
+</p>
+
+<div id="submitMsg" class="alert alert-success d-none">
+<i class="bi bi-check-circle"></i>
+Inspection submitted successfully and added to the reports below.
+</div>
+
+<div class="row g-3 mb-4">
+
+<div class="col-md-4">
+<div class="stat-card blue">
+<h6>Total Projects</h6>
+<h2>120</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="stat-card green">
+<h6>Completed Inspections</h6>
+<h2 id="completed">85</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="stat-card orange">
+<h6>Pending Inspections</h6>
+<h2 id="pending">35</h2>
+</div>
+</div>
+
+</div>
+
+<div class="card p-3">
+<h5 class="mb-3">Inspection Reports</h5>
+
+<div class="table-responsive">
+<table id="reportTableMain" class="table table-bordered table-hover align-middle">
+
+<thead>
+<tr>
+<th>Project ID</th>
+<th>Project Name</th>
+<th>Officer</th>
+<th>Status</th>
+<th>Date</th>
+<th>Time</th>
+<th>Location (Address)</th>
+<th>View Photo</th>
+</tr>
+</thead>
+
+<tbody id="reportTable">
+
+<tr>
+<td>PRJ1025</td>
+<td>Government Welfare Hostel</td>
+<td>Officer 101</td>
+<td><span class="badge bg-success">Completed</span></td>
+<td>05/12/2026</td>
+<td>10:30:00 am</td>
+<td class="loc-cell">Gandhipuram, Coimbatore, Tamil Nadu, India</td>
+<td><button class="btn btn-sm btn-secondary" disabled><i class="bi bi-image"></i> No Photo</button></td>
+</tr>
+
+<tr>
+<td>PRJ1026</td>
+<td>Social Welfare Centre</td>
+<td>Officer 102</td>
+<td><span class="badge bg-warning text-dark">Pending</span></td>
+<td>--</td>
+<td>--</td>
+<td class="loc-cell">--</td>
+<td><button class="btn btn-sm btn-secondary" disabled><i class="bi bi-image"></i> No Photo</button></td>
+</tr>
+
+<tr>
+<td>PRJ1027</td>
+<td>New Inspection Project</td>
+<td>Officer 101</td>
+<td><span class="badge bg-success">Completed</span></td>
+<td>06/12/2026</td>
+<td>02:15:00 pm</td>
+<td class="loc-cell">Singanallur, Coimbatore, Tamil Nadu, India</td>
+<td><button class="btn btn-sm btn-secondary" disabled><i class="bi bi-image"></i> No Photo</button></td>
+</tr>
+
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- PHOTO MODAL -->
+<div class="modal fade" id="photoModal" tabindex="-1">
+<div class="modal-dialog modal-dialog-centered modal-lg">
+<div class="modal-content">
+
+<div class="modal-header bg-primary text-white">
+<h5 class="modal-title">Inspection Photo Evidence</h5>
+<button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body text-center">
+<img id="evidencePhoto" class="img-fluid rounded" alt="Inspection evidence">
+</div>
+
+</div>
+</div>
+</div>
+
+<footer class="mt-5">
+Smart Real-Time Monitoring & Inspection Mobile App
+</footer>
+
+<script>
+
+// ---------- STATE ----------
+var userRole = null;          // null (logged out), "officer" or "official"
+var currentUser = "Officer 101";
+
+// Pages each role is allowed to open
+var allowedPages = {
+    guest:    ["login", "forgot"],
+    officer:  ["assignment", "inspection", "dashboard"],
+    official: ["dashboard"]
+};
+
+// ---------- NAVIGATION ----------
+function showSection(id) {
+    var role = userRole || "guest";
+    if (allowedPages[role].indexOf(id) === -1) {
+        return;
+    }
+
+    document.querySelectorAll(".section").forEach(function(section) {
+        section.classList.remove("active-section");
+    });
+    document.getElementById(id).classList.add("active-section");
+
+    // The success message only belongs right after a submission
+    if (id !== "dashboard") {
+        document.getElementById("submitMsg").classList.add("d-none");
+    }
+}
+
+function updateNav() {
+    var loggedIn = userRole !== null;
+
+    document.getElementById("navLogin").classList.toggle("d-none", loggedIn);
+    document.getElementById("navLogout").classList.toggle("d-none", !loggedIn);
+
+    // Dashboard link: both roles
+    document.querySelectorAll(".auth-only").forEach(function(el) {
+        el.classList.toggle("d-none", !loggedIn);
+    });
+
+    // Assignment and Inspection links: officer only
+    document.querySelectorAll(".officer-only").forEach(function(el) {
+        el.classList.toggle("d-none", userRole !== "officer");
+    });
+}
+
+// ---------- LOGIN ----------
+function roleChanged() {
+    var role = document.getElementById("roleSelect").value;
+    var label = role === "officer" ? "Officer" :
+                role === "official" ? "Higher Official" : "User";
+
+    document.getElementById("idLabel").textContent = label + " ID";
+    document.getElementById("officer").placeholder = "Enter " + label + " ID";
+    document.getElementById("loginBtn").textContent =
+        role ? "Login as " + label : "Login";
+}
+
+function loginUser(event) {
+    event.preventDefault();
+
+    var role = document.getElementById("roleSelect").value;
+    if (!role) {
+        alert("Please select Officer or Higher Official.");
+        return;
+    }
+
+    currentUser = document.getElementById("officer").value.trim();
+    userRole = role;
+    updateNav();
+
+    // Welcome text on the dashboard (shown to both roles)
+    document.getElementById("welcomeText").textContent = currentUser;
+    document.getElementById("roleBadge").textContent =
+        role === "officer" ? "Officer" : "Higher Official";
+
+    if (userRole === "officer") {
+        document.getElementById("assignedOfficer").textContent = currentUser;
+        showSection("assignment");
+    } else {
+        showSection("dashboard");
+    }
+}
+
+function logout() {
+    userRole = null;
+    document.getElementById("roleSelect").value = "";
+    document.getElementById("officer").value = "";
+    document.getElementById("loginPassword").value = "";
+    roleChanged();
+    updateNav();
+    showSection("login");
+}
+
+// ---------- FORGOT PASSWORD ----------
+function openForgot(event) {
+    event.preventDefault();
+    document.getElementById("forgotRole").value =
+        document.getElementById("roleSelect").value;
+    document.getElementById("forgotId").value =
+        document.getElementById("officer").value;
+    document.getElementById("forgotMsg").classList.add("d-none");
+    showSection("forgot");
+}
+
+function sendReset(event) {
+    event.preventDefault();
+
+    var msg = document.getElementById("forgotMsg");
+    msg.textContent =
+        "If the details match our records, a password reset link has been sent.";
+    msg.classList.remove("d-none");
+
+    // A real app would call the server here to send the reset email / SMS.
+}
+
+function backToLogin() {
+    showSection("login");
+}
+
+// ---------- INSPECTION ----------
+function startInspection() {
+    showSection("inspection");
+}
+
+function previewImage(event) {
+    var preview = document.getElementById("preview");
+
+    if (event.target.files.length > 0) {
+        preview.src = URL.createObjectURL(event.target.files[0]);
+        preview.style.display = "block";
+    }
+}
+
+function viewPhoto(photoURL) {
+    document.getElementById("evidencePhoto").src = photoURL;
+    new bootstrap.Modal(document.getElementById("photoModal")).show();
+}
+
+// Convert GPS coordinates to a readable address (OpenStreetMap)
+function getAddress(lat, lon) {
+    var url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2" +
+              "&lat=" + lat + "&lon=" + lon +
+              "&zoom=18&addressdetails=1&accept-language=en";
+
+    return fetch(url)
+        .then(function(response) {
+            if (!response.ok) { throw new Error("Address lookup failed"); }
+            return response.json();
+        })
+        .then(function(data) {
+            return data.display_name || (lat.toFixed(5) + ", " + lon.toFixed(5));
+        })
+        .catch(function() {
+            return lat.toFixed(5) + ", " + lon.toFixed(5);
+        });
+}
+
+var reportNumber = 1028;
+
+function submitInspection(event) {
+    event.preventDefault();
+
+    var file = document.getElementById("photo").files[0];
+    if (!file) {
+        alert("Please upload an inspection photo.");
+        return;
+    }
+
+    var project = document.getElementById("projectName").value;
+    var now = new Date();
+    var date = now.toLocaleDateString("en-GB");
+    var time = now.toLocaleTimeString("en-IN");
+    var photoURL = URL.createObjectURL(file);
+
+    var submitBtn = document.getElementById("submitBtn");
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Getting location...';
+
+    function finish(addressText, lat, lon) {
+        addReport(addressText, lat, lon);
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-send"></i> Submit Inspection';
+
+        document.getElementById("inspectionForm").reset();
+        document.getElementById("preview").style.display = "none";
+
+        // Officer is taken to the dashboard to see the new report
+        showSection("dashboard");
+        document.getElementById("submitMsg").classList.remove("d-none");
+    }
+
+    function addReport(addressText, lat, lon) {
+        var table = document.getElementById("reportTable");
+        var row = table.insertRow();
+
+        [
+            "PRJ" + (reportNumber++),
+            project,
+            currentUser
+        ].forEach(function(value) {
+            row.insertCell().textContent = value;
+        });
+
+        row.insertCell().innerHTML = '<span class="badge bg-success">Completed</span>';
+
+        [date, time].forEach(function(value) {
+            row.insertCell().textContent = value;
+        });
+
+        // Location (address + map link)
+        var locCell = row.insertCell();
+        locCell.className = "loc-cell";
+
+        var addressSpan = document.createElement("span");
+        addressSpan.textContent = addressText;
+        locCell.appendChild(addressSpan);
+
+        if (lat !== null && lon !== null) {
+            locCell.appendChild(document.createElement("br"));
+
+            var mapLink = document.createElement("a");
+            mapLink.href = "https://www.google.com/maps?q=" + lat + "," + lon;
+            mapLink.target = "_blank";
+            mapLink.rel = "noopener";
+            mapLink.innerHTML = '<small><i class="bi bi-geo-alt"></i> View on map</small>';
+            locCell.appendChild(mapLink);
+        }
+
+        // View Photo
+        var photoCell = row.insertCell();
+        var button = document.createElement("button");
+        button.className = "btn btn-sm btn-primary";
+        button.innerHTML = '<i class="bi bi-image"></i> View Photo';
+        button.onclick = function() { viewPhoto(photoURL); };
+        photoCell.appendChild(button);
+
+        // Update dashboard counts
+        var completed = document.getElementById("completed");
+        var pending = document.getElementById("pending");
+        completed.innerText = Number(completed.innerText) + 1;
+        pending.innerText = Math.max(0, Number(pending.innerText) - 1);
+    }
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                var lat = position.coords.latitude;
+                var lon = position.coords.longitude;
+
+                getAddress(lat, lon).then(function(addressText) {
+                    finish(addressText, lat, lon);
+                });
+            },
+            function() {
+                finish("Location unavailable", null, null);
+            },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
+    } else {
+        finish("Location not supported", null, null);
+    }
+}
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
