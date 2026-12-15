@@ -53,3 +53,7 @@ Updated Smart Inspection App project.
 This project uses GitHub branches for team collaboration.
 
 Login page development is managed in the login-page branch.
+## Dashboard Development
+
+The dashboard module is developed using GitHub branches.
+Team members collaborate to improve the project.
