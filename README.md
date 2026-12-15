@@ -48,3 +48,8 @@ A Smart Real-Time Monitoring and Inspection Mobile App for transparent project m
 
 
 Updated Smart Inspection App project.
+## Team Collaboration
+
+This project uses GitHub branches for team collaboration.
+
+Login page development is managed in the login-page branch.
